@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Klever Node Monitor</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@0.344.0/dist/umd/lucide.min.js"></script>
+
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- ─── Login Overlay ──────────────────────────────────── -->
+  <div class="login-overlay" id="loginOverlay">
+    <div class="login-card">
+      <div class="login-card__icon">
+        <i data-lucide="shield"></i>
+      </div>
+      <h2>Klever Node Monitor</h2>
+      <p class="login-card__subtitle">Enter your password to continue</p>
+      <form id="loginForm" autocomplete="off">
+        <div class="login-card__field">
+          <input
+            type="password"
+            id="loginPassword"
+            class="login-card__input"
+            placeholder="Password"
+            autocomplete="current-password"
+            required
+          />
+        </div>
+        <button type="submit" class="login-card__btn">
+          <i data-lucide="log-in"></i>
+          Unlock
+        </button>
+        <p class="login-card__error" id="loginError"></p>
+      </form>
+    </div>
+  </div>
+
+  <!-- ─── Header ─────────────────────────────────────────── -->
+  <header class="header">
+    <div class="header__left">
+      <div class="header__logo">
+        <i data-lucide="activity" class="header__icon"></i>
+        <h1>Klever Node Monitor</h1>
+      </div>
+    </div>
+    <div class="header__right">
+      <div class="header__price" id="klvPrice">
+        <span class="price-label">KLV</span>
+        <span class="price-value" id="klvPriceValue">--</span>
+      </div>
+      <div class="header__status">
+        <span class="status-dot" id="connectionDot"></span>
+        <span id="lastUpdate">--</span>
+      </div>
+      <button class="btn btn--icon" id="refreshBtn" title="Refresh now">
+        <i data-lucide="refresh-cw"></i>
+      </button>
+      <button class="btn btn--icon" id="logoutBtn" title="Logout" style="display:none">
+        <i data-lucide="log-out"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- ─── Tab Bar ────────────────────────────────────────── -->
+  <nav class="tabs" id="tabBar">
+    <!-- Tabs injected by JS -->
+  </nav>
+
+  <!-- ─── Main Content ───────────────────────────────────── -->
+  <main class="main" id="mainContent">
+    <!-- Tab panels injected by JS -->
+  </main>
+
+  <!-- ─── Template: Node Tab Panel ───────────────────────── -->
+  <template id="tplNodePanel">
+    <section class="tab-panel" data-panel>
+      <!-- Status Banner -->
+      <div class="status-banner" data-status-banner>
+        <div class="status-banner__item">
+          <i data-lucide="server"></i>
+          <div>
+            <span class="label">Node Status</span>
+            <span class="value" data-field="peerType">--</span>
+          </div>
+        </div>
+        <div class="status-banner__item">
+          <i data-lucide="radio"></i>
+          <div>
+            <span class="label">Sync</span>
+            <span class="value" data-field="syncStatus">--</span>
+          </div>
+        </div>
+        <div class="status-banner__item">
+          <i data-lucide="hash"></i>
+          <div>
+            <span class="label">Version</span>
+            <span class="value" data-field="appVersion">--</span>
+          </div>
+        </div>
+        <div class="status-banner__item">
+          <i data-lucide="clock"></i>
+          <div>
+            <span class="label">Uptime</span>
+            <span class="value" data-field="uptime">--</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cards Grid -->
+      <div class="grid">
+        <!-- Validator Performance -->
+        <div class="card card--wide">
+          <div class="card__header">
+            <i data-lucide="shield-check"></i>
+            <h3>Validator Performance</h3>
+          </div>
+          <div class="card__body">
+            <div class="metrics-grid">
+              <div class="metric">
+                <span class="metric__label">Rating</span>
+                <span class="metric__value" data-field="rating">--</span>
+              </div>
+              <div class="metric">
+                <span class="metric__label">Consensus Slot</span>
+                <span class="metric__value" data-field="slotState">--</span>
+              </div>
+              <div class="metric">
+                <span class="metric__label">Proposed Blocks</span>
+                <span class="metric__value" data-field="countLeader">--</span>
+              </div>
+              <div class="metric">
+                <span class="metric__label">Accepted Blocks</span>
+                <span class="metric__value" data-field="countAccepted">--</span>
+              </div>
+              <div class="metric">
+                <span class="metric__label">Leader Successes</span>
+                <span class="metric__value" data-field="leaderSuccess">--</span>
+              </div>
+              <div class="metric">
+                <span class="metric__label">Leader Failures</span>
+                <span class="metric__value" data-field="leaderFailure">--</span>
+              </div>
+              <div class="metric">
+                <span class="metric__label">Validator Successes</span>
+                <span class="metric__value" data-field="validatorSuccess">--</span>
+              </div>
+              <div class="metric">
+                <span class="metric__label">Ignored Signatures</span>
+                <span class="metric__value" data-field="ignoredSigs">--</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Network -->
+        <div class="card">
+          <div class="card__header">
+            <i data-lucide="network"></i>
+            <h3>Network</h3>
+          </div>
+          <div class="card__body">
+            <div class="metrics-grid metrics-grid--2col">
+              <div class="metric">
+                <span class="metric__label">Connected Nodes</span>
+                <span class="metric__value" data-field="connectedNodes">--</span>
+              </div>
+              <div class="metric">
+                <span class="metric__label">Connected Peers</span>
+                <span class="metric__value" data-field="connectedPeers">--</span>
+              </div>
+              <div class="metric">
+                <span class="metric__label">Live Validators</span>
+                <span class="metric__value" data-field="liveValidators">--</span>
+              </div>
+              <div class="metric">
+                <span class="metric__label">Total Validators</span>
+                <span class="metric__value" data-field="totalValidators">--</span>
+              </div>
+              <div class="metric">
+                <span class="metric__label">TX Pool</span>
+                <span class="metric__value" data-field="txPoolLoad">--</span>
+              </div>
+              <div class="metric">
+                <span class="metric__label">Peak TPS</span>
+                <span class="metric__value" data-field="peakTps">--</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Epoch & Slots -->
+        <div class="card">
+          <div class="card__header">
+            <i data-lucide="layers"></i>
+            <h3>Epoch &amp; Slots</h3>
+          </div>
+          <div class="card__body">
+            <div class="metrics-grid metrics-grid--2col">
+              <div class="metric">
+                <span class="metric__label">Epoch</span>
+                <span class="metric__value" data-field="epoch">--</span>
+              </div>
+              <div class="metric">
+                <span class="metric__label">Current Slot</span>
+                <span class="metric__value" data-field="currentSlot">--</span>
+              </div>
+              <div class="metric">
+                <span class="metric__label">Final Height</span>
+                <span class="metric__value" data-field="finalHeight">--</span>
+              </div>
+              <div class="metric">
+                <span class="metric__label">Probable Height</span>
+                <span class="metric__value" data-field="probableHeight">--</span>
+              </div>
+              <div class="metric">
+                <span class="metric__label">Slots/Epoch</span>
+                <span class="metric__value" data-field="slotsPerEpoch">--</span>
+              </div>
+              <div class="metric">
+                <span class="metric__label">Slot Duration</span>
+                <span class="metric__value" data-field="slotDuration">--</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Financials -->
+        <div class="card">
+          <div class="card__header">
+            <i data-lucide="wallet"></i>
+            <h3>Account &amp; Balance</h3>
+          </div>
+          <div class="card__body">
+            <div class="metrics-grid metrics-grid--2col">
+              <div class="metric">
+                <span class="metric__label">Balance</span>
+                <span class="metric__value" data-field="balance">--</span>
+              </div>
+              <div class="metric">
+                <span class="metric__label">Balance (USD)</span>
+                <span class="metric__value" data-field="balanceUsd">--</span>
+              </div>
+              <div class="metric">
+                <span class="metric__label">Claimable Rewards</span>
+                <span class="metric__value" data-field="rewards">--</span>
+              </div>
+              <div class="metric">
+                <span class="metric__label">Rewards (USD)</span>
+                <span class="metric__value" data-field="rewardsUsd">--</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Delegation -->
+        <div class="card">
+          <div class="card__header">
+            <i data-lucide="users"></i>
+            <h3>Delegation</h3>
+          </div>
+          <div class="card__body">
+            <div class="metrics-grid metrics-grid--2col">
+              <div class="metric">
+                <span class="metric__label">Total Stake</span>
+                <span class="metric__value" data-field="totalStake">--</span>
+              </div>
+              <div class="metric">
+                <span class="metric__label">Max Delegation</span>
+                <span class="metric__value" data-field="maxDelegation">--</span>
+              </div>
+              <div class="metric">
+                <span class="metric__label">Total Rewards</span>
+                <span class="metric__value" data-field="totalRewards">--</span>
+              </div>
+              <div class="metric">
+                <span class="metric__label">Accumulated Fees</span>
+                <span class="metric__value" data-field="accumulatedFees">--</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Validator Network Status -->
+        <div class="card">
+          <div class="card__header">
+            <i data-lucide="pie-chart"></i>
+            <h3>Network Validators</h3>
+          </div>
+          <div class="card__body card__body--chart">
+            <div class="chart-container chart-container--doughnut">
+              <canvas data-chart="validators"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Peers Chart -->
+        <div class="card">
+          <div class="card__header">
+            <i data-lucide="git-branch"></i>
+            <h3>Connected Peers (over time)</h3>
+          </div>
+          <div class="card__body card__body--chart">
+            <div class="chart-container chart-container--full">
+              <canvas data-chart="peers"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- CPU & Memory Chart -->
+        <div class="card card--wide">
+          <div class="card__header">
+            <i data-lucide="cpu"></i>
+            <h3>System Resources</h3>
+          </div>
+          <div class="card__body card__body--chart">
+            <div class="chart-row">
+              <div class="chart-container">
+                <canvas data-chart="cpuMem"></canvas>
+              </div>
+              <div class="gauge-row">
+                <div class="gauge" data-gauge="cpu">
+                  <svg viewBox="0 0 120 120">
+                    <circle class="gauge__bg" cx="60" cy="60" r="52" />
+                    <circle class="gauge__fill" cx="60" cy="60" r="52" data-gauge-fill="cpu" />
+                    <text class="gauge__text" x="60" y="56" data-gauge-text="cpu">--%</text>
+                    <text class="gauge__label" x="60" y="74">CPU</text>
+                  </svg>
+                </div>
+                <div class="gauge" data-gauge="mem">
+                  <svg viewBox="0 0 120 120">
+                    <circle class="gauge__bg" cx="60" cy="60" r="52" />
+                    <circle class="gauge__fill" cx="60" cy="60" r="52" data-gauge-fill="mem" />
+                    <text class="gauge__text" x="60" y="56" data-gauge-text="mem">--%</text>
+                    <text class="gauge__label" x="60" y="74">MEM</text>
+                  </svg>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Block Production (elected only) -->
+        <div class="card card--wide" data-block-card style="display:none">
+          <div class="card__header">
+            <i data-lucide="bar-chart-3"></i>
+            <h3>Block Production</h3>
+          </div>
+          <div class="card__body">
+            <div class="slot-strip" data-slot-strip></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </template>
+
+  <!-- Scripts -->
+  <script src="config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

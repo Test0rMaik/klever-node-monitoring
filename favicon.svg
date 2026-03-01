@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <defs>
+    <linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#6c5ce7"/>
+      <stop offset="100%" stop-color="#5b4bd5"/>
+    </linearGradient>
+  </defs>
+  <rect width="32" height="32" rx="7" fill="#0b0e14"/>
+  <rect x="1" y="1" width="30" height="30" rx="6" fill="none" stroke="#1e2536" stroke-width="1"/>
+  <!-- pulse/activity line -->
+  <polyline points="5,18 9,18 11,12 14,22 17,10 20,20 22,14 24,18 27,18" fill="none" stroke="url(#g)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- glow dot -->
+  <circle cx="27" cy="18" r="2" fill="#00d68f">
+    <animate attributeName="opacity" values="1;0.4;1" dur="2s" repeatCount="indefinite"/>
+  </circle>
+</svg>
