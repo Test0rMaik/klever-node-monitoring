@@ -71,7 +71,7 @@ const KleverAPI = (() => {
     const appVersion = (m.klv_app_version || "").replace(/"/g, "").split("/")[0] || "--";
 
     /* slot state — API returns a string like "signed" or "not signed" */
-    const slotRaw = String(m.klv_slot_state || "").replace(/"/g, "").toLowerCase();
+    const slotRaw = String(m.klv_consensus_slot_state || "").replace(/"/g, "").toLowerCase();
     const slotState = slotRaw.includes("signed") && !slotRaw.includes("not") ? "Signed" : "Not Signed";
 
     return {
@@ -157,6 +157,31 @@ const KleverAPI = (() => {
   }
 
   /**
+   * Fetch network-wide validator breakdown (elected / eligible / jailed / waiting)
+   */
+  async function fetchValidatorBreakdown() {
+    const url = `${CONFIG.kleverMainnetAPI}/validator/list?limit=100`;
+    const json = await fetchJSON(url);
+    if (!json?.data?.validators) return null;
+
+    const counts = { elected: 0, eligible: 0, jailed: 0, waiting: 0, inactive: 0 };
+    for (const v of json.data.validators) {
+      const list = (v.list || "").toLowerCase();
+      if (list in counts) counts[list]++;
+      else counts.inactive++;
+    }
+
+    /* API only returns active validators; derive inactive from total */
+    const totalRecords = json.pagination?.totalRecords || 0;
+    const returned = json.data.validators.length;
+    if (totalRecords > returned) {
+      counts.inactive += totalRecords - returned;
+    }
+
+    return counts;
+  }
+
+  /**
    * Fetch KLV/USDT price – tries multiple sources to avoid CORS issues
    */
   async function fetchKLVPrice() {
@@ -191,6 +216,7 @@ const KleverAPI = (() => {
     fetchValidatorStats,
     fetchAccountBalance,
     fetchValidatorDetails,
+    fetchValidatorBreakdown,
     fetchKLVPrice,
     fetchAllForNode,
   };

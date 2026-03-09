@@ -247,14 +247,19 @@ const App = (() => {
   async function refreshAll() {
     $refreshBtn.classList.add("spinning");
 
-    const results = await Promise.allSettled(
-      CONFIG.nodes.map((node) => KleverAPI.fetchAllForNode(node))
-    );
+    const [breakdownResult, ...results] = await Promise.allSettled([
+      KleverAPI.fetchValidatorBreakdown(),
+      ...CONFIG.nodes.map((node) => KleverAPI.fetchAllForNode(node)),
+    ]);
+
+    const validatorBreakdown =
+      breakdownResult.status === "fulfilled" ? breakdownResult.value : null;
 
     let anySuccess = false;
 
     results.forEach((res, idx) => {
       if (res.status === "fulfilled" && res.value) {
+        res.value.validatorBreakdown = validatorBreakdown;
         renderNode(idx, res.value);
         if (res.value.status) anySuccess = true;
       }

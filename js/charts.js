@@ -188,11 +188,14 @@ const ChartManager = (() => {
       pushRolling(h.slots, false);
     }
 
-    /* Validators doughnut – uses live/total split (approximate) */
-    if (data.status) {
+    /* Validators doughnut – use network breakdown if available */
+    if (data.validatorBreakdown) {
+      const b = data.validatorBreakdown;
+      c.validators.data.datasets[0].data = [b.elected, b.eligible, b.jailed, b.waiting, b.inactive];
+      c.validators.update("none");
+    } else if (data.status) {
       const live  = data.status.liveValidators;
       const total = data.status.totalValidators;
-      // We don't have exact breakdown from node API, show live vs rest
       c.validators.data.datasets[0].data = [live, 0, 0, 0, Math.max(0, total - live)];
       c.validators.update("none");
     }

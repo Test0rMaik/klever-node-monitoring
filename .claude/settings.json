@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "allow": [
+      "WebSearch",
+      "Bash(curl -s http://37.187.146.90:8080/node/metrics)",
+      "Bash(curl -s \"https://api.mainnet.klever.org/v1.0/validator/list?limit=1\")",
+      "Bash(python3 -m json.tool)",
+      "Bash(curl -s \"https://api.mainnet.klever.org/v1.0/validator/list?limit=200\")",
+      "Bash(python3 -c \":*)",
+      "Bash(curl -s \"https://api.mainnet.klever.org/v1.0/validator/list?limit=500\")"
+    ]
+  }
+}
